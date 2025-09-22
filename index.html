@@ -1,27 +1,155 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <title>Billiard Puzzle Shooter</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #222;
+      color: white;
+      font-family: sans-serif;
+    }
+    canvas {
+      background: #145214; /* green felt look */
+      border: 5px solid #333;
+      border-radius: 8px;
+    }
+    #message {
+      position: absolute;
+      top: 20px;
+      text-align: center;
+      width: 100%;
+      font-size: 24px;
+      font-weight: bold;
+    }
+  </style>
 </head>
 <body>
-    <h1>BYU Rocks</h1>
+  <div id="message">Shoot the ball through all pockets!</div>
+  <canvas id="game" width="800" height="600"></canvas>
 
-    <script>
-        let firstName = "John";
-        let lastName = "John";
-        let telephone = "555-555-5555";
-        let dateOfBirth = "1990-01-01";
-        let isStudent = true;
-        let gender = "Male"
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
 
-        let output = "Name: " + firstName + lastName + "\n" +
-                     "Telephone: " + telephone + "\n" +
-                     "Date of Birth: " + dateOfBirth + "\n"
-                     "Is Student: " + isStudent + "\n"
-                     "Gender: " + gender
-        console.log(output);
-    </script>
+    let ball = { x: 100, y: 300, radius: 10, vx: 0, vy: 0 };
+    let pockets = [
+      { x: 600, y: 200, r: 20, hit: false },
+      { x: 700, y: 400, r: 20, hit: false },
+      { x: 400, y: 100, r: 20, hit: false }
+    ];
+    let dragging = false;
+    let mouseStart = null;
+
+    function drawBall() {
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+      ctx.fillStyle = "white";
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function drawPockets() {
+      pockets.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.hit ? "gray" : "black";
+        ctx.fill();
+      });
+    }
+
+    function drawArrow() {
+      if (dragging && mouseStart) {
+        ctx.beginPath();
+        ctx.moveTo(ball.x, ball.y);
+        ctx.lineTo(mouseStart.x, mouseStart.y);
+        ctx.strokeStyle = "yellow";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+
+    function updateBall() {
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+
+      // friction
+      ball.vx *= 0.99;
+      ball.vy *= 0.99;
+
+      if (Math.abs(ball.vx) < 0.01) ball.vx = 0;
+      if (Math.abs(ball.vy) < 0.01) ball.vy = 0;
+
+      // walls bounce
+      if (ball.x - ball.radius < 0 || ball.x + ball.radius > canvas.width) {
+        ball.vx *= -1;
+        ball.x = Math.max(ball.radius, Math.min(canvas.width - ball.radius, ball.x));
+      }
+      if (ball.y - ball.radius < 0 || ball.y + ball.radius > canvas.height) {
+        ball.vy *= -1;
+        ball.y = Math.max(ball.radius, Math.min(canvas.height - ball.radius, ball.y));
+      }
+
+      // check pockets
+      pockets.forEach(p => {
+        if (!p.hit) {
+          let dx = ball.x - p.x;
+          let dy = ball.y - p.y;
+          let dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < p.r) {
+            p.hit = true;
+          }
+        }
+      });
+    }
+
+    function checkWin() {
+      return pockets.every(p => p.hit);
+    }
+
+    function gameLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawPockets();
+      drawBall();
+      drawArrow();
+      updateBall();
+
+      if (checkWin()) {
+        document.getElementById("message").innerText = "You Win! 🎉";
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    canvas.addEventListener("mousedown", e => {
+      if (ball.vx === 0 && ball.vy === 0) {
+        dragging = true;
+        mouseStart = { x: e.offsetX, y: e.offsetY };
+      }
+    });
+
+    canvas.addEventListener("mousemove", e => {
+      if (dragging) {
+        mouseStart = { x: e.offsetX, y: e.offsetY };
+      }
+    });
+
+    canvas.addEventListener("mouseup", e => {
+      if (dragging) {
+        dragging = false;
+        const dx = ball.x - e.offsetX;
+        const dy = ball.y - e.offsetY;
+        ball.vx = dx * 0.1;
+        ball.vy = dy * 0.1;
+      }
+    });
+
+    gameLoop();
+  </script>
 </body>
 </html>
