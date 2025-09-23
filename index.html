@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <title>Billiard Puzzle Shooter</title>
@@ -14,11 +15,14 @@
       color: white;
       font-family: sans-serif;
     }
+
     canvas {
-      background: #145214; /* green felt look */
+      background: #145214;
+      /* green felt look */
       border: 5px solid #333;
       border-radius: 8px;
     }
+
     #message {
       position: absolute;
       top: 20px;
@@ -29,7 +33,9 @@
     }
   </style>
 </head>
+
 <body>
+  <h1>LOGAN WAS HERE!</h1>
   <div id="message">Shoot the ball through all pockets!</div>
   <canvas id="game" width="800" height="600"></canvas>
 
@@ -100,7 +106,7 @@
         if (!p.hit) {
           let dx = ball.x - p.x;
           let dy = ball.y - p.y;
-          let dist = Math.sqrt(dx*dx + dy*dy);
+          let dist = Math.sqrt(dx * dx + dy * dy);
           if (dist < p.r) {
             p.hit = true;
           }
@@ -152,6 +158,7 @@
     gameLoop();
   </script>
 </body>
+
 </html>
 
 <!-- Calvin Bateman was here-->
